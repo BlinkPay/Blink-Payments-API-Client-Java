@@ -23,7 +23,7 @@
         <spring.boot.version>4.1.3</spring.boot.version>
         <spring.cloud.starter.circuitbreaker.reactor.resilience4j.version>5.0.3</spring.cloud.starter.circuitbreaker.reactor.resilience4j.version>
 
-        <!-- Security overrides, imported or managed below -->
+        <!-- Security overrides -->
         <netty.version>4.2.22.Final</netty.version>
         <bouncycastle.version>1.87</bouncycastle.version>
 
@@ -162,8 +162,8 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Fixes CVEs in the Netty that Spring Boot 4.1.3 manages (4.2.20.Final). Must stay above the Boot BOM,
-                 as the first import wins. Remove once Boot manages 4.2.22.Final or later -->
+            <!-- Fixes CVEs in the Netty that Spring Boot manages. Must stay above the Boot BOM, as the first import wins.
+                 Remove, with its README section, once Boot manages 4.2.22.Final or later -->
             <dependency>
                 <groupId>io.netty</groupId>
                 <artifactId>netty-bom</artifactId>
@@ -171,15 +171,15 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- Fixes CVEs in the version the Spring Cloud circuit breaker starter brings in. Remove once the starter
-                 brings in 1.87 or later -->
+            <!-- Fixes CVEs in the version the Spring Cloud circuit breaker starter brings in. Remove, with
+                 its README section, once the starter brings in 1.87 or later -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
             </dependency>
-            <!-- Resolve Jackson, Reactor and other transitives at the versions the supported Boot release
-                 manages, so the SDK is built and tested against the classpath consumers run -->
+            <!-- Resolve Jackson, Reactor and other transitives at the versions the supported Boot release manages, so
+                 the SDK is otherwise built and tested against the classpath consumers run -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>

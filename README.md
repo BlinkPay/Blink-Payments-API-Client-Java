@@ -140,16 +140,19 @@ implementation "org.springframework.cloud:spring-cloud-starter-circuitbreaker-re
 - **Compatible with**: Spring Framework 7.x (Spring Boot 4.x)
 - **Requires**: Java 25 or higher
 
-**Security overrides:** Spring Boot 4.1.3 manages Netty 4.2.20.Final, and the Resilience4j starter 5.0.3 brings in Bouncy Castle 1.85.2. Both have known high-severity vulnerabilities, fixed in Netty 4.2.22.Final and Bouncy Castle 1.87. The SDK builds and tests against the fixed versions, but your own build decides which versions you run, and Spring Boot's dependency management overrides the SDK's Netty version. Until Spring Boot and Spring Cloud manage the fixed versions, set them yourself.
+**Security overrides:** Spring Boot 4.1.3 manages Netty 4.2.20.Final, and the Resilience4j starter 5.0.3 brings in Bouncy Castle 1.85.2. Both have known vulnerabilities, fixed in Netty 4.2.22.Final and Bouncy Castle 1.87. The SDK is built and tested with the fixed versions, but your own build decides which versions you run. Until your Spring Boot and Spring Cloud releases bring in the fixed versions, set them yourself.
 
-With Maven and `spring-boot-starter-parent`:
+With Maven, put the Netty import above any Spring Boot BOM you import:
 ```xml
-<properties>
-    <netty.version>4.2.22.Final</netty.version>
-</properties>
-
 <dependencyManagement>
     <dependencies>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-bom</artifactId>
+            <version>4.2.22.Final</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
@@ -158,7 +161,17 @@ With Maven and `spring-boot-starter-parent`:
     </dependencies>
 </dependencyManagement>
 ```
-If you import `spring-boot-dependencies` instead of using the parent, the property has no effect: import `io.netty:netty-bom` 4.2.22.Final above it. With Gradle, set the same versions in your build. Check your dependency tree to confirm the versions you get.
+
+With Gradle:
+```groovy
+dependencies {
+    implementation platform("io.netty:netty-bom:4.2.22.Final")
+    constraints {
+        implementation "org.bouncycastle:bcprov-jdk18on:1.87"
+    }
+}
+```
+The `io.spring.dependency-management` plugin overrides this Netty version. If you use it, import the Netty BOM in its `dependencyManagement` block instead.
 
 ## Quick Start
 
