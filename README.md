@@ -110,12 +110,12 @@ Use `blink-debit-api-client-java-spring7` for:
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-webflux</artifactId>
-    <version>4.1.2</version> <!-- Or any Spring Boot 4.x version -->
+    <version>4.1.3</version> <!-- Or any Spring Boot 4.x version -->
 </dependency>
 <dependency>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-validation</artifactId>
-    <version>4.1.2</version>
+    <version>4.1.3</version>
 </dependency>
 <dependency>
     <groupId>org.springframework.cloud</groupId>
@@ -130,17 +130,48 @@ Use `blink-debit-api-client-java-spring7` for:
 implementation "nz.co.blinkpay:blink-debit-api-client-java-spring7:$version"
 
 // Required: Your Spring Boot dependencies (4.x)
-implementation "org.springframework.boot:spring-boot-starter-webflux:4.1.2"
-implementation "org.springframework.boot:spring-boot-starter-validation:4.1.2"
+implementation "org.springframework.boot:spring-boot-starter-webflux:4.1.3"
+implementation "org.springframework.boot:spring-boot-starter-validation:4.1.3"
 implementation "org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j:5.0.3"
 ```
 
 **Spring Version Compatibility:**
-- **Tested with**: Spring Framework 7.0.10 (Spring Boot 4.1.2)
+- **Tested with**: Spring Framework 7.0.11 (Spring Boot 4.1.3)
 - **Compatible with**: Spring Framework 7.x (Spring Boot 4.x)
 - **Requires**: Java 25 or higher
 
-**Netty:** the SDK builds against the Netty release your Spring Boot version manages (Boot 4.1.2 manages Netty 4.2.19.Final), so there is no separate Netty version to override. Keep Spring Boot on a current patch release to pick up Netty security fixes.
+**Security overrides:** Spring Boot 4.1.3 manages Netty 4.2.20.Final, and the Resilience4j starter 5.0.3 brings in Bouncy Castle 1.85.2. Both have known vulnerabilities, fixed in Netty 4.2.22.Final and Bouncy Castle 1.87. The SDK is built and tested with the fixed versions, but your own build decides which versions you run. Until your Spring Boot and Spring Cloud releases bring in the fixed versions, set them yourself.
+
+With Maven, put the Netty import above any Spring Boot BOM you import:
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-bom</artifactId>
+            <version>4.2.22.Final</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.87</version>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+```
+
+With Gradle:
+```groovy
+dependencies {
+    implementation platform("io.netty:netty-bom:4.2.22.Final")
+    constraints {
+        implementation "org.bouncycastle:bcprov-jdk18on:1.87"
+    }
+}
+```
+The `io.spring.dependency-management` plugin overrides this Netty version. If you use it, import the Netty BOM in its `dependencyManagement` block instead.
 
 ## Quick Start
 

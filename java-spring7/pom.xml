@@ -20,8 +20,12 @@
         <java.version>25</java.version>
 
         <!-- Spring dependencies (Spring Boot 4.x / Spring Framework 7.x line) -->
-        <spring.boot.version>4.1.2</spring.boot.version>
+        <spring.boot.version>4.1.3</spring.boot.version>
         <spring.cloud.starter.circuitbreaker.reactor.resilience4j.version>5.0.3</spring.cloud.starter.circuitbreaker.reactor.resilience4j.version>
+
+        <!-- Security overrides -->
+        <netty.version>4.2.22.Final</netty.version>
+        <bouncycastle.version>1.87</bouncycastle.version>
 
         <!-- Library dependencies -->
         <lombok.version>1.18.48</lombok.version>
@@ -158,8 +162,24 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Resolve Netty, Jackson, Reactor and other transitives at the versions the supported Boot release
-                 manages, so the SDK is built and tested against the classpath consumers run -->
+            <!-- Fixes CVEs in the Netty that Spring Boot manages. Must stay above the Boot BOM, as the first import wins.
+                 Remove, with its README section, once Boot manages 4.2.22.Final or later -->
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Fixes CVEs in the version the Spring Cloud circuit breaker starter brings in. Remove, with
+                 its README section, once the starter brings in 1.87 or later -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+            <!-- Resolve Jackson, Reactor and other transitives at the versions the supported Boot release manages, so
+                 the SDK is otherwise built and tested against the classpath consumers run -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -291,7 +311,7 @@
         <profile>
             <id>versioning</id>
             <properties>
-                <revision>3.1.0</revision>
+                <revision>3.1.1</revision>
             </properties>
         </profile>
     </profiles>
